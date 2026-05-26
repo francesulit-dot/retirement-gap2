@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level 2 Retirement Gap Calculator</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9e2ef;
+      --primary: #0f766e;
+      --primary-dark: #0b5f59;
+      --soft: #e8f5f3;
+      --input: #fff7d6;
+      --blue: #eaf4ff;
+      --danger: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eef6f5 0%, var(--bg) 260px);
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+    }
+    header {
+      padding: 22px 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(23, 32, 51, .08);
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 38px);
+      line-height: 1.1;
+      color: var(--primary-dark);
+      letter-spacing: -.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(23, 32, 51, .06);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      color: var(--primary-dark);
+      font-size: 18px;
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) 160px 86px;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #edf1f7;
+    }
+    .input-row:last-child { border-bottom: 0; }
+    label {
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .hint {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+    input {
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid #b7c7dd;
+      background: var(--input);
+      color: var(--ink);
+      font-size: 15px;
+      text-align: right;
+    }
+    .unit { color: var(--muted); font-size: 13px; }
+    .outputs {
+      display: grid;
+      gap: 10px;
+    }
+    .out {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: #fbfdff;
+      border-radius: 12px;
+    }
+    .out strong { font-size: 14px; }
+    .out span {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .out.big {
+      background: var(--soft);
+      border-color: #a6d8d1;
+    }
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-size: 13px;
+    }
+    th {
+      background: var(--primary);
+      color: white;
+      padding: 10px 8px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    th:first-child, th:nth-child(2) { text-align: center; }
+    td {
+      border-top: 1px solid #edf1f7;
+      padding: 8px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    td:first-child, td:nth-child(2) { text-align: center; }
+    tbody tr:nth-child(even) { background: #fafcff; }
+    .full { margin-top: 18px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #e6eff7;
+      color: #24415f;
+    }
+    .warning {
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    @media print {
+      body { background: white; }
+      .actions { display: none; }
+      .card, header { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Level 2 Retirement Gap Calculator — Dignity Retirement</h1>
+      <p class="subtitle">Calculates the nest egg needed to preserve principal and fund the retirement gap from investment earnings.</p>
+      <div class="actions">
+        <button onclick="window.print()">Print / Save as PDF</button>
+        <button class="secondary" onclick="resetDefaults()">Reset Defaults</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>Inputs</h2>
+        <div id="inputs"></div>
+        <div id="warning" class="warning"></div>
+      </section>
+
+      <section class="card">
+        <h2>Key Outputs</h2>
+        <div class="outputs">
+          <div class="out"><strong>Years to Retirement</strong><span id="yearsToRetirement"></span></div>
+          <div class="out"><strong>Desired Monthly Lifestyle at Retirement</strong><span id="monthlyLifestyleRet"></span></div>
+          <div class="out"><strong>Monthly Retirement Gap at Retirement</strong><span id="monthlyGapRet"></span></div>
+          <div class="out"><strong>Annual Retirement Gap at Retirement</strong><span id="annualGapRet"></span></div>
+          <div class="out"><strong>Level 2 Nest Egg — Simple Interest-Only</strong><span id="simpleNestEgg"></span></div>
+          <div class="out big"><strong>Level 2 Nest Egg — Inflation-Protected</strong><span id="inflationNestEgg"></span></div>
+          <div class="out"><strong>Required Monthly Saving — Simple</strong><span id="monthlySavingSimple"></span></div>
+          <div class="out big"><strong>Required Monthly Saving — Inflation-Protected</strong><span id="monthlySavingInflation"></span></div>
+        </div>
+        <div class="talking-point">
+          <strong>Presentation Talking Point:</strong><br>
+          Level 2 is not merely “may panggastos.” It means the retiree can fund the gap from investment income, while the principal remains largely intact. This is the shift from survival to dignity: hindi lang hindi ka pabigat — may financial breathing room ka.
+        </div>
+      </section>
+    </main>
+
+    <section class="card full">
+      <h2>Retirement Projection — Inflation-Protected Level 2 Model</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Retirement Year</th>
+              <th>Age</th>
+              <th>Monthly Lifestyle</th>
+              <th>Monthly Pension</th>
+              <th>Monthly Gap</th>
+              <th>Annual Gap</th>
+              <th>Earnings on Balance</th>
+              <th>End-of-Year Balance</th>
+            </tr>
+          </thead>
+          <tbody id="projectionRows"></tbody>
+        </table>
+      </div>
+      <p class="note">
+        This calculator is for education and planning only. Dividend/return rates are assumptions or historical discussion points, not guaranteed future returns.
+      </p>
+    </section>
+
+    <section class="card full">
+      <h2>How to Use</h2>
+      <ol>
+        <li>Enter current age and expected retirement age.</li>
+        <li>Enter desired monthly lifestyle in today’s pesos.</li>
+        <li>Enter expected pension at retirement.</li>
+        <li>Review the monthly retirement gap at retirement.</li>
+        <li>Compare the simple interest-only nest egg and the inflation-protected nest egg.</li>
+        <li>Focus on the required monthly saving: the big number becomes more understandable when broken into monthly behavior.</li>
+      </ol>
+      <p class="note">
+        Simple model: Nest Egg = Annual Retirement Gap ÷ Retirement Return. Inflation-protected model: recognizes that lifestyle expenses rise with inflation while pension is assumed fixed in nominal pesos.
+      </p>
+    </section>
+  </div>
+
+<script>
+const defaults = {
+  currentAge: 45,
+  retirementAge: 60,
+  desiredLifestyleToday: 50000,
+  expectedMonthlyPension: 25000,
+  inflationUntilRetirement: 4,
+  retirementReturn: 6,
+  inflationDuringRetirement: 3,
+  savingReturn: 6,
+  currentSavings: 0
+};
+
+const inputMeta = [
+  ["currentAge", "Current Age", "years", "Audience member’s age today"],
+  ["retirementAge", "Retirement Age", "years", "Planned retirement age"],
+  ["desiredLifestyleToday", "Desired Monthly Lifestyle Today", "₱/month", "Lifestyle cost in today’s pesos"],
+  ["expectedMonthlyPension", "Expected Monthly Pension at Retirement", "₱/month", "GSIS/SSS/other monthly pension at retirement"],
+  ["inflationUntilRetirement", "Inflation Until Retirement", "% p.a.", "Used to convert today’s desired lifestyle into retirement-date pesos"],
+  ["retirementReturn", "Investment Return During Retirement", "% p.a.", "Expected annual yield on the nest egg during retirement"],
+  ["inflationDuringRetirement", "Inflation During Retirement", "% p.a.", "Used for the inflation-protected perpetuity version"],
+  ["savingReturn", "Return While Saving", "% p.a.", "Expected return while building the nest egg before retirement"],
+  ["currentSavings", "Current Retirement Savings", "₱", "Existing amount already earmarked for retirement"]
+];
+
+function peso(n) {
+  if (!isFinite(n)) return "Check inputs";
+  return new Intl.NumberFormat("en-PH", {
+    style: "currency",
+    currency: "PHP",
+    maximumFractionDigits: 0
+  }).format(Math.max(0, n));
+}
+function num(n) {
+  if (!isFinite(n)) return "Check inputs";
+  return new Intl.NumberFormat("en-PH", { maximumFractionDigits: 0 }).format(n);
+}
+function getVal(id) {
+  const v = parseFloat(document.getElementById(id).value);
+  return isFinite(v) ? v : 0;
+}
+function getInputs() {
+  return {
+    currentAge: getVal("currentAge"),
+    retirementAge: getVal("retirementAge"),
+    desiredLifestyleToday: getVal("desiredLifestyleToday"),
+    expectedMonthlyPension: getVal("expectedMonthlyPension"),
+    inflationUntilRetirement: getVal("inflationUntilRetirement") / 100,
+    retirementReturn: getVal("retirementReturn") / 100,
+    inflationDuringRetirement: getVal("inflationDuringRetirement") / 100,
+    savingReturn: getVal("savingReturn") / 100,
+    currentSavings: getVal("currentSavings")
+  };
+}
+function annuityFactor(annualReturn, years) {
+  const monthlyRate = Math.pow(1 + annualReturn, 1/12) - 1;
+  const months = 12 * years;
+  if (months <= 0) return NaN;
+  if (Math.abs(monthlyRate) < 1e-12) return months;
+  return (Math.pow(1 + monthlyRate, months) - 1) / monthlyRate;
+}
+function requiredMonthlySaving(targetNestEgg, currentSavings, annualReturn, years) {
+  const futureValueCurrentSavings = currentSavings * Math.pow(1 + annualReturn, years);
+  const factor = annuityFactor(annualReturn, years);
+  if (!isFinite(factor) || factor <= 0) return NaN;
+  return Math.max((targetNestEgg - futureValueCurrentSavings) / factor, 0);
+}
+function calculate() {
+  const x = getInputs();
+  const warning = [];
+  const years = x.retirementAge - x.currentAge;
+  if (years <= 0) warning.push("Retirement age must be higher than current age.");
+  if (x.retirementReturn <= 0) warning.push("Investment return during retirement must be above 0%.");
+  if (x.retirementReturn <= x.inflationDuringRetirement) warning.push("For the inflation-protected model, retirement return must exceed inflation during retirement.");
+
+  const monthlyLifestyleRet = x.desiredLifestyleToday * Math.pow(1 + x.inflationUntilRetirement, years);
+  const monthlyGapRet = Math.max(monthlyLifestyleRet - x.expectedMonthlyPension, 0);
+  const annualGapRet = monthlyGapRet * 12;
+  const simpleNestEgg = x.retirementReturn > 0 ? annualGapRet / x.retirementReturn : NaN;
+  const inflationNestEgg = (x.retirementReturn > x.inflationDuringRetirement && x.retirementReturn > 0)
+    ? Math.max((monthlyLifestyleRet * 12) / (x.retirementReturn - x.inflationDuringRetirement) - (x.expectedMonthlyPension * 12) / x.retirementReturn, 0)
+    : NaN;
+
+  const monthlySavingSimple = requiredMonthlySaving(simpleNestEgg, x.currentSavings, x.savingReturn, years);
+  const monthlySavingInflation = requiredMonthlySaving(inflationNestEgg, x.currentSavings, x.savingReturn, years);
+
+  document.getElementById("yearsToRetirement").textContent = isFinite(years) ? num(years) + " years" : "Check inputs";
+  document.getElementById("monthlyLifestyleRet").textContent = peso(monthlyLifestyleRet);
+  document.getElementById("monthlyGapRet").textContent = peso(monthlyGapRet);
+  document.getElementById("annualGapRet").textContent = peso(annualGapRet);
+  document.getElementById("simpleNestEgg").textContent = peso(simpleNestEgg);
+  document.getElementById("inflationNestEgg").textContent = peso(inflationNestEgg);
+  document.getElementById("monthlySavingSimple").textContent = peso(monthlySavingSimple);
+  document.getElementById("monthlySavingInflation").textContent = peso(monthlySavingInflation);
+  document.getElementById("warning").textContent = warning.join(" ");
+
+  buildProjection(x, monthlyLifestyleRet, inflationNestEgg);
+}
+function buildProjection(x, startingLifestyle, startingBalance) {
+  const tbody = document.getElementById("projectionRows");
+  tbody.innerHTML = "";
+  let lifestyle = startingLifestyle;
+  let balance = isFinite(startingBalance) ? startingBalance : 0;
+  for (let yr = 0; yr <= 30; yr++) {
+    const age = x.retirementAge + yr;
+    const pension = x.expectedMonthlyPension;
+    const gap = Math.max(lifestyle - pension, 0);
+    const annualGap = gap * 12;
+    const earnings = balance * x.retirementReturn;
+    const endBalance = balance + earnings - annualGap;
+
+    const tr = document.createElement("tr");
+    [yr, age, peso(lifestyle), peso(pension), peso(gap), peso(annualGap), peso(earnings), peso(endBalance)]
+      .forEach(v => {
+        const td = document.createElement("td");
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+    tbody.appendChild(tr);
+
+    balance = endBalance;
+    lifestyle = lifestyle * (1 + x.inflationDuringRetirement);
+  }
+}
+function makeInputs() {
+  const box = document.getElementById("inputs");
+  box.innerHTML = "";
+  inputMeta.forEach(([id, label, unit, hint]) => {
+    const row = document.createElement("div");
+    row.className = "input-row";
+    row.innerHTML = `
+      <label for="${id}">${label}<span class="hint">${hint}</span></label>
+      <input id="${id}" type="number" step="0.01" value="${defaults[id]}" oninput="calculate()" />
+      <span class="unit">${unit}</span>
+    `;
+    box.appendChild(row);
+  });
+}
+function resetDefaults() {
+  Object.entries(defaults).forEach(([id, value]) => document.getElementById(id).value = value);
+  calculate();
+}
+makeInputs();
+calculate();
+</script>
+</body>
+</html>
